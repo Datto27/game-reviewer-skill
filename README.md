@@ -1,37 +1,47 @@
 # Game Reviewer Skill
 
-A brutally honest, evidence-backed AI game review skill that works across **any game genre and engine**—from 2D indie platformers and roguelikes to 3D shooters, RPGs, strategy games, deckbuilders, and web prototypes.
+A brutally honest, evidence-backed AI game review skill that works for **any game genre, art style, and engine**—from pixel football games and 2D platformers to roguelikes, deckbuilders, RPGs, 3D shooters, and web prototypes.
 
-It turns your coding agent into a demanding senior critic, art director, level/systems designer, UX lead, and QA director who plays through the eyes of a **blind first-time player**.
+Instead of dumping every genre into one giant prompt, `game-reviewer` enforces a disciplined 4-phase loop: **inspect the project first → ask the human only the necessary game-specific questions → load a deep specialist guide from `references/categories/` if one matches (or derive tailored criteria dynamically) → audit with hard evidence and skeptical false-positive pruning.**
 
 ---
 
 ## Core Philosophy (The 5 Laws)
 
-1. **Never rubber-stamp green tests.** Passing unit tests only proves the game didn't crash—not that it reads well, feels good, or makes sense.
-2. **Blunt and calibrated, never polite.** No score inflation or hiding serious flaws behind generic praise.
+1. **Never rubber-stamp green tests.** Passing automated checks proves the build didn't crash—not that it reads well, feels good, or makes sense.
+2. **Blunt and calibrated, never polite.** No score inflation or burying real flaws behind generic praise.
 3. **Cut before polishing.** Question whether a weak mechanic, redundant obstacle, or noisy UI panel belongs at all.
 4. **Hard evidence only.** Every finding cites exact `file:line`, config/scene data, runtime logs, or directly inspected screenshots.
 5. **Read-only during review.** Modifies zero game files and leaves zero temporary files inside your git repo.
 
 ---
 
-## Works With Any Genre & Engine
+## How It Works on Any Game
 
-Instead of hardcoding one engine or genre, `game-reviewer` uses a **3-layer progressive system**:
+1. **Phase 1 — Silent Project Recon:** Runs `scripts/detect_project.py` (optional) and reads your game's `README.md`, design docs, engine config, and core gameplay/scene/UI files to understand engine, genre, art style, controls, and tests *before* talking.
+2. **Phase 2 — Targeted Human Calibration:** Summarizes what it found in 2–4 lines and asks **only the 3–5 questions that code alone can't answer**—your 9/10 reference games, key design-intent tradeoffs for *your* specific game (e.g., arcade vs. sim rules), review scope/mode, intentional constraints or WIP exclusions, and launch/capture commands for Full Mode.
+3. **Phase 3 — Tailored Audit:** Loads a matching deep specialist from `references/categories/` if one exists (zero token overhead on unrelated games!) or derives the 4–6 highest-impact craft checks dynamically, then audits code, scenes/data, runtime logs, and (in Full Mode) live gameplay screenshots.
+4. **Phase 4 — Skeptical Verification & Report:** Cross-checks every `P0`/`P1` finding, prunes false positives, outputs a calibrated 1–10 report, and optionally saves `.agents/game-review-profile.md` so future reviews skip the questions.
 
-| Layer | File | Purpose |
+---
+
+## Specialist Categories (`references/categories/`)
+
+Deep domain reviewers live as standalone files loaded **only** when Phase 1 detects a matching project:
+
+| Category | File | Focus |
 | :--- | :--- | :--- |
-| **Auto-Discovery + Calibration** | `SKILL.md` + `scripts/detect_project.py` | Reads your game's `README.md`, design docs, and engine files first—then asks only for missing benchmark/scope context. |
-| **Universal Core Rubric** | `references/rubric_core.md` | 6 pillars that apply to every game + 1–10 scoring anchors + `P0/P1/P2` severity + skeptical false-positive pruning. |
-| **On-Demand Genre Lenses** | `references/genre_lenses.md` | Loads only the 1–2 lenses matching your game: **2D Platformer/Metroidvania**, **Action/Combat/Roguelike**, **Puzzle/Narrative**, **Strategy/RPG/Deckbuilder**, **3D FPS/TPS**, or **Arcade/Rhythm/Cozy**. |
-| **Engine Guides** | `references/engine_guides.md` | Practical static inspection, muted headless test, and live screenshot capture recipes for **Godot, Unity, Unreal, Web/HTML5 (Phaser, Three.js, Pixi, Canvas), Pygame, Bevy, LÖVE2D, GameMaker, Defold**, and custom engines. |
+| **Pixel Football (Soccer)** | [`pixel_football.md`](skills/game-reviewer/references/categories/pixel_football.md) | Ball physics & locked Z-shadow, dribble/pass/shot buffering, player switching, anti-beehive team & GK AI, mixel-free pixel craft & kit contrast, camera lead/radar, set pieces & soft-locks. |
+
+*Adding a new category later is drop-in:* create `skills/game-reviewer/references/categories/<category>.md` (with optional extra Phase 2 calibration questions, domain checks, live shot-list, and false-positive pruning) and list it in this table. Games without a dedicated category file still work seamlessly via the dynamic workflow in `rubric.md`.
 
 ---
 
 ## Installation
 
-### Option 1 — Cross-Agent Skills CLI (`skills.sh` — Antigravity, Claude Code, Codex, Cursor)
+Works across **Claude Code**, **OpenAI Codex**, **Antigravity**, **Cursor**, and any agent supporting the open `SKILL.md` standard.
+
+### Option 1 — Cross-Agent Skills CLI (`skills.sh`)
 ```bash
 # Install into the current game project
 npx skills add Datto27/game-reviewer-skill- --skill game-reviewer
@@ -45,84 +55,48 @@ npx skills add Datto27/game-reviewer-skill- --skill game-reviewer -g
 agy plugin install https://github.com/Datto27/game-reviewer-skill-
 ```
 
-### Option 3 — Manual Copy (No CLI Required)
+### Option 3 — Manual Copy (Claude Code, Codex, Antigravity)
 ```bash
 git clone https://github.com/Datto27/game-reviewer-skill-.git /tmp/game-reviewer
-mkdir -p ~/.gemini/config/skills
-cp -R /tmp/game-reviewer/skills/game-reviewer ~/.gemini/config/skills/
-rm -rf /tmp/game-reviewer
 ```
-*(Or copy `skills/game-reviewer` into `<your-game-repo>/.agents/skills/game-reviewer` to share it with your team via Git.)*
+Then copy `/tmp/game-reviewer/skills/game-reviewer` into your agent's skills folder:
+
+| Agent | Project Path | Global Path | Trigger |
+| :--- | :--- | :--- | :--- |
+| **Claude Code** | `.claude/skills/game-reviewer/` | `~/.claude/skills/game-reviewer/` | Auto or `/game-reviewer` |
+| **OpenAI Codex** | `.agents/skills/game-reviewer/` *(or `.codex/skills/`)* | `~/.agents/skills/game-reviewer/` *(or `~/.codex/skills/`)* | Auto or `$game-reviewer` |
+| **Antigravity** | `.agents/skills/game-reviewer/` | `~/.gemini/config/skills/game-reviewer/` | Auto or `/game-reviewer` |
 
 ---
 
 ## How to Use
 
-Just ask your agent naturally in any game repository:
+Ask naturally in any game repository:
+- **Quick Critical Audit:** `"Audit this build — what feels wrong?"`, `"Critique our match AI and ball feel"`, `"What other issues do we have?"`
+- **Full Deep Review:** `"Run a full deep review with live screenshots and rate my game"`
+- **Skip questions anytime:** `"Just review it now using your best judgment"`
 
-- **Quick Critical Audit** *(fast code, scene, balance, UI, and design-doc pass)*:
-  - `"Audit Level 2 — what feels wrong?"`
-  - `"Critique our combat loop and enemy telegraphs"`
-  - `"What other issues do we have in the onboarding flow?"`
-- **Full Deep Review** *(static audit + automated test/runtime logs + live frame-by-frame screenshot inspection)*:
-  - `"Run a full deep review on this build and rate it"`
-  - `"Playtest the first 5 minutes visually like a blind player"`
+### Make Your Game's `README.md` Review-Ready *(Optional)*
 
----
-
-## How Calibration Works (Zero-Friction Setup)
-
-When you trigger a review in a new game repo:
-
-1. **Silent auto-discovery:** The skill reads your repo's `README.md`, design docs, and engine manifest (optionally running `scripts/detect_project.py`).
-2. **Short calibration check:** It summarizes what it detected and asks **only** what's missing (your 1–3 benchmark reference games, review scope, any intentional style constraints or WIP areas to exclude, and launch command for Full Mode).
-3. **Optional saved profile:** On request, it saves those details to `.agents/game-review-profile.md` inside your game repo so every future review starts calibrated immediately.
-
-### Make Your Game's `README.md` Review-Ready (Optional)
-
-Drop a short block like this into your game's own `README.md` so `game-reviewer` can calibrate automatically with zero back-and-forth:
+Add a short block like this to your game's own `README.md` so `game-reviewer` starts calibrated with minimal or zero questions:
 
 ```markdown
 ## Game Review Context
-- **Genre & Perspective:** 2D Action Roguelike (top-down)
-- **Benchmark Comps (9/10 Target):** Hades, Enter the Gungeon
-- **Target Platform & Controls:** PC 1080p (720p min), Keyboard+Mouse & Gamepad
+- **Genre & Style:** Top-down 2D Pixel Football (320×180 integer-scaled)
+- **9/10 Benchmark Comps:** Sensible Soccer, Pixel Cup Soccer
+- **Design Intent:** Fast 5v5 arcade flow (no offside, snappy set pieces, local 2P)
 - **Run / Test Commands:** `godot --path . --audio-driver Dummy` | `godot --headless --script tests/run_all.gd`
-- **Intentional Constraints / WIP:** 1-bit pixel art palette is intentional; audio and Biome 3 are WIP placeholders
+- **WIP / Do Not Penalize:** Placeholder crowd SFX; Tournament mode not built yet
 ```
 
-Or copy [`skills/game-reviewer/references/profile_template.md`](skills/game-reviewer/references/profile_template.md) into `.agents/game-review-profile.md` in your game repo for full scale/metric calibration.
-
----
-
-## Sample Output Excerpt
-
-```markdown
-# Critical Review — Hollow Spire (Vertical Slice)
-
-**Mode:** Full Deep Review
-**Scope:** Title screen, Tutorial Room, Biome 1 (`levels/crypt_01.tscn`), combat scripts, 12 live screenshots
-**Stack & Lens(es):** Godot 4.3 · Lens A (2D Platformer) + Lens B (Action/Combat)
-**Benchmark Bar:** Hollow Knight, Dead Cells
-**Calibration Source:** `README.md` + user calibration
-
-## Verdict & Scores
-| Pillar | Score (/10) | Brutally Honest Read |
-| :--- | :---: | :--- |
-| **Look & Craft** | 7.5 | Strong silhouette palette, undermined by two ungrounded ledges and low-contrast spikes. |
-| **Core Loop, Play & Balance** | 6.5 | Crisp dash verb, but Stalker enemies telegraph for only 0.12 s and punish aggressively. |
-| **Feel, Controls & UI/UX** | 7.0 | Jump buffering feels great; locked gates give zero rattle or feedback on interact. |
-| **World, Logic & Atmosphere** | 8.0 | Cohesive ruin atmosphere; tutorial chalk notes clash with the flooded stone chamber. |
-
-> **First-Time Player Verdict:** A demanding player will love the movement in the first 30 seconds, then bounce at the second Stalker room after taking unfair hits from near-instant lunges. Fix enemy telegraphs, hazard contrast, and restart speed to cross 8.0/10.
-```
+Or save a full profile to `.agents/game-review-profile.md` using [`skills/game-reviewer/references/profile_template.md`](skills/game-reviewer/references/profile_template.md).
 
 ---
 
 ## Repository Structure
 
 ```text
-game-reviewer/
+game-reviewer-skill/
 ├── plugin.json                             # Antigravity plugin manifest
 ├── README.md
 ├── LICENSE
@@ -130,15 +104,15 @@ game-reviewer/
 │   └── logo.svg                            # Plugin icon (light & dark theme safe)
 └── skills/
     └── game-reviewer/
-        ├── SKILL.md                        # Core workflow, laws, and calibration flow
+        ├── SKILL.md                        # 5 Laws + Inspect-First -> Ask-Human -> Audit -> Verify workflow
         ├── scripts/
-        │   └── detect_project.py           # Zero-dependency engine/docs/scenes fingerprinter
+        │   └── detect_project.py           # Zero-dependency engine/docs/scenes/tests fingerprinter
         └── references/
-            ├── rubric_core.md              # Universal 6 pillars, 1–10 anchors, P0–P2, pruning checklist
-            ├── genre_lenses.md             # Modular lenses for 6 major game genres
-            ├── engine_guides.md            # Godot, Unity, Unreal, Web, Rust/Python/Lua/C++ recipes
+            ├── rubric.md                   # Universal rubric, 1–10 anchors, P0–P2 & skeptical pruning
             ├── profile_template.md         # Optional `.agents/game-review-profile.md` template
-            └── report_template.md          # Standardized evidence-backed report format
+            ├── report_template.md          # Standardized evidence-backed report format
+            └── categories/                 # Drop-in specialist reviewers (loaded only when matching)
+                └── pixel_football.md       # Deep specialist reviewer for pixel football/soccer games
 ```
 
 ---

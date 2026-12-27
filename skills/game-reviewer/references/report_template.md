@@ -1,6 +1,6 @@
 # Game Review Report Template
 
-Use this exact structure (omitting only optional sections that genuinely do not apply—such as the Design/World-Logic table during a pure performance or shader audit). Keep prose crisp, blunt, concrete, and evidence-backed—no fluff, no hedging.
+Use this exact structure (omitting only optional sections that genuinely do not apply). Keep prose blunt, concrete, and evidence-backed—no fluff, no hedging.
 
 ---
 
@@ -8,10 +8,12 @@ Use this exact structure (omitting only optional sections that genuinely do not 
 # Critical Review — <Game / Target Name>
 
 **Mode:** Quick Critical Audit | Full Deep Review  
-**Scope:** <Level(s), system(s), scripts, docs, and/or screenshots inspected>  
-**Stack & Lens(es):** <Engine> · <Genre Lens(es) applied>  
+**Scope:** <Level(s), match, system(s), scripts, docs, and/or screenshots inspected>  
+**Project Detected:** <Engine · Genre · Perspective & Art Style>  
+**Category Specialist:** <`references/categories/<name>.md` | Dynamic (no category file yet)>  
 **Benchmark Bar:** <Reference game(s) / target quality bar>  
-**Calibration Source:** <`.agents/game-review-profile.md` | `README.md` + user calibration | Inferred assumptions: list briefly>
+**Calibration Source:** <`.agents/game-review-profile.md` | Project recon + human answers | Inferred assumptions: list briefly>  
+**Tailored Criteria Audited:** <4–6 game-specific craft dimensions derived for this build>
 
 ---
 
@@ -19,13 +21,13 @@ Use this exact structure (omitting only optional sections that genuinely do not 
 
 | Pillar | Score (/10) | Brutally Honest Read |
 | :--- | :---: | :--- |
-| **Look & Craft** | X.X | <1-line sharpest truth covering readability, grounding, and cohesion> |
-| **Core Loop, Play & Balance** | X.X | <1-line sharpest truth covering mechanics, puzzles/combat, and pacing> |
-| **Feel, Controls & UI/UX** | X.X | <1-line sharpest truth covering responsiveness, animation, feedback, and UX> |
-| **World, Logic & Atmosphere** | X.X | <1-line sharpest truth covering immersion, narrative/causality, and mood> |
+| **Look & Craft** | X.X | <1-line sharpest truth covering readability, visual integrity, and cohesion> |
+| **Core Loop, Play & Balance** | X.X | <1-line sharpest truth covering mechanics, AI/puzzles/combat, and pacing> |
+| **Feel, Controls & UI/UX** | X.X | <1-line sharpest truth covering responsiveness, camera, feedback, and UX> |
+| **World, Logic & Atmosphere** | X.X | <1-line sharpest truth covering rules/narrative consistency and mood> |
 | **Audio & Mix** *(omit if untested)* | X.X | <1-line sharpest truth> |
 
-> **First-Time Player Verdict:** <2 blunt sentences: Would a demanding blind player stay past the first 60 seconds, where does immersion or clarity break, and what keeps this below 8.5/10?>
+> **First-Time Player Verdict:** <2 blunt sentences: Would a demanding blind player stay past the first 60 seconds, where does immersion or flow break, and what keeps this below 8.5/10?>
 
 ---
 
@@ -43,7 +45,7 @@ Use this exact structure (omitting only optional sections that genuinely do not 
 
 ---
 
-## P1 — Craft, Pacing, Feel, Balance & Logic Gaps
+## P1 — Craft, Feel, Pacing, AI, Balance & Design Gaps
 | # | Issue | Location / Evidence | Player Impact | Recommended Fix (or Cut) |
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | <Short title> | `<file:line>` / metric / screenshot | <Why it weakens craft, clarity, or retention> | <Concrete fix or cut> |
@@ -55,10 +57,10 @@ Use this exact structure (omitting only optional sections that genuinely do not 
 
 ---
 
-## Design-Doc, World-Logic & Causality Gaps *(optional — include when GDD/README/narrative claims were audited)*
-| Area / Element (`location`) | Intended Design / World Logic | What the Build Actually Shows | Gap / Fix (or Cut) |
+## Design-Doc, Rules & World-Logic Gaps *(optional — include when README/GDD/story claims were audited)*
+| Area / Element (`location`) | Intended Design / World Rule | What the Build Actually Shows | Gap / Fix (or Cut) |
 | :--- | :--- | :--- | :--- |
-| <Mechanic, beat, prop, or UI claim> | <Promised behavior or in-world cause-and-effect> | <Implemented / Partial / Missing / Contradicts> | <Concrete alignment, rework, or cut> |
+| <Mechanic, rule, beat, or prop> | <Promised behavior or in-world causality> | <Implemented / Partial / Missing / Contradicts> | <Concrete alignment, rework, or cut> |
 
 ---
 
@@ -71,6 +73,6 @@ Use this exact structure (omitting only optional sections that genuinely do not 
 
 ## Evidence, Coverage Gaps & Pruned False Positives
 - **Audited:** <Commands run, files/docs read, screenshots/frames inspected.>
-- **Not Tested / Coverage Gaps:** <Explicitly list anything unverified, e.g., audio muted during capture, gamepad input untested, late-game levels out of scope.>
+- **Not Tested / Coverage Gaps:** <Explicitly list anything unverified, e.g., audio muted during capture, gamepad untested, late-game modes out of scope.>
 - **Pruned False Positives:** <1–3 candidate flags investigated and dropped, with brief reason.>
 ```
